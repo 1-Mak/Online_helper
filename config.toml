@@ -13,8 +13,9 @@ device = "cuda"
 compute_type = "float16"
 
 [llm]
-default_model = "claude-haiku-4-5-20251001"
-boost_model = "claude-sonnet-4-6-20250514"
+provider = "openai"
+default_model = "gpt-4o-mini"
+boost_model = "gpt-4o"
 max_tokens = 400
 auto_trigger = true
 auto_trigger_min_duration_s = 2.0
