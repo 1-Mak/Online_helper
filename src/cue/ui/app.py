@@ -16,7 +16,7 @@ from cue.audio.utterance import utterance_stream, Utterance
 from cue.stt.whisper_stt import WhisperSTT
 from cue.dialog.buffer import DialogBuffer
 from cue.dialog.transcript import Message
-from cue.llm.openai_llm import suggest
+from cue.llm.deepseek_llm import suggest
 from cue.config import cfg
 from cue.ui.main_window import MainWindow
 from cue.ui.hotkeys import HotkeyManager

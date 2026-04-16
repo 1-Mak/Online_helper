@@ -13,9 +13,9 @@ device = "cuda"
 compute_type = "float16"
 
 [llm]
-provider = "openai"
-default_model = "gpt-4o-mini"
-boost_model = "gpt-4o"
+provider = "deepseek"
+default_model = "deepseek-chat"
+boost_model = "deepseek-reasoner"
 max_tokens = 400
 auto_trigger = true
 auto_trigger_min_duration_s = 2.0

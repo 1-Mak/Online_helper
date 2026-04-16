@@ -37,9 +37,10 @@ class STTConfig(BaseSettings):
 class LLMConfig(BaseSettings):
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
-    provider: str = _toml.get("llm", {}).get("provider", "openai")
-    default_model: str = _toml.get("llm", {}).get("default_model", "gpt-4o-mini")
-    boost_model: str = _toml.get("llm", {}).get("boost_model", "gpt-4o")
+    deepseek_api_key: str = Field(default="", alias="DEEPSEEK_API_KEY")
+    provider: str = _toml.get("llm", {}).get("provider", "deepseek")
+    default_model: str = _toml.get("llm", {}).get("default_model", "deepseek-chat")
+    boost_model: str = _toml.get("llm", {}).get("boost_model", "deepseek-reasoner")
     max_tokens: int = _toml.get("llm", {}).get("max_tokens", 400)
     auto_trigger: bool = _toml.get("llm", {}).get("auto_trigger", True)
     auto_trigger_min_duration_s: float = _toml.get("llm", {}).get("auto_trigger_min_duration_s", 2.0)
