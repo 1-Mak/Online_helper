@@ -1,6 +1,6 @@
 [audio]
 sample_rate = 16000
-block_size = 480          # 30 ms at 16 kHz
+block_size = 512          # 32 ms at 16 kHz (silero-vad minimum)
 vad_threshold = 0.5
 min_silence_ms = 600
 utterance_tail_ms = 500
