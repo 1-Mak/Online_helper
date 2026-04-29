@@ -41,10 +41,12 @@ class LLMConfig(BaseSettings):
     provider: str = _toml.get("llm", {}).get("provider", "deepseek")
     default_model: str = _toml.get("llm", {}).get("default_model", "deepseek-chat")
     boost_model: str = _toml.get("llm", {}).get("boost_model", "deepseek-reasoner")
-    max_tokens: int = _toml.get("llm", {}).get("max_tokens", 400)
+    max_tokens: int = _toml.get("llm", {}).get("max_tokens", 900)
     auto_trigger: bool = _toml.get("llm", {}).get("auto_trigger", True)
     auto_trigger_min_duration_s: float = _toml.get("llm", {}).get("auto_trigger_min_duration_s", 2.0)
     auto_trigger_silence_s: float = _toml.get("llm", {}).get("auto_trigger_silence_s", 1.2)
+    early_suggest_first_s: float = _toml.get("llm", {}).get("early_suggest_first_s", 5.0)
+    early_suggest_interval_s: float = _toml.get("llm", {}).get("early_suggest_interval_s", 4.0)
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 
@@ -59,6 +61,10 @@ class UIConfig(BaseSettings):
     always_on_top: bool = _toml.get("ui", {}).get("always_on_top", True)
 
 
+class ContextConfig(BaseSettings):
+    active_profile: str = _toml.get("context", {}).get("active_profile", "meat_exam")
+
+
 class AppConfig:
     def __init__(self):
         self.audio = AudioConfig()
@@ -66,6 +72,7 @@ class AppConfig:
         self.llm = LLMConfig()
         self.dialog = DialogConfig()
         self.ui = UIConfig()
+        self.context = ContextConfig()
 
 
 cfg = AppConfig()

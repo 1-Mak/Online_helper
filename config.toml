@@ -2,8 +2,8 @@
 sample_rate = 16000
 block_size = 512          # 32 ms at 16 kHz (silero-vad minimum)
 vad_threshold = 0.5
-min_silence_ms = 600
-utterance_tail_ms = 500
+min_silence_ms = 350      # shorter → faster end-of-utterance detection
+utterance_tail_ms = 300
 
 [stt]
 provider = "faster-whisper"
@@ -14,12 +14,14 @@ compute_type = "float16"
 
 [llm]
 provider = "deepseek"
-default_model = "deepseek-chat"
-boost_model = "deepseek-reasoner"
-max_tokens = 400
+default_model = "deepseek-v4-flash"
+boost_model = "deepseek-v4-pro"
+max_tokens = 3200
 auto_trigger = true
-auto_trigger_min_duration_s = 2.0
-auto_trigger_silence_s = 1.2
+auto_trigger_min_duration_s = 0.8    # fire even on short questions
+auto_trigger_silence_s = 0.8
+early_suggest_first_s = 1.5          # fire first partial earlier so LLM streams while examiner still talks
+early_suggest_interval_s = 2.0       # refresh interval between partials
 
 [dialog]
 max_utterances = 20
@@ -28,3 +30,8 @@ summarize_after = 20
 [ui]
 opacity = 0.92
 always_on_top = true
+
+[context]
+# subfolder under context/ to auto-load on startup (contains system_prompt.md,
+# notes.md, and knowledge files). Switchable live via the UI dropdown.
+active_profile = "meat_exam"

@@ -10,6 +10,9 @@ import numpy as np
 import pyaudiowpatch as pyaudio
 import sounddevice as sd
 
+from cue.audio.devices import (
+    find_loopback_index_by_name, find_mic_index_by_name,
+)
 from cue.config import cfg
 from cue.utils.logging import logger
 
@@ -40,10 +43,29 @@ def _find_loopback_device(p: pyaudio.PyAudio) -> dict:
     raise RuntimeError(f"Loopback device not found for '{target_name}'")
 
 
-async def loopback_stream() -> AsyncIterator[tuple[bytes, float]]:
-    """Yield (pcm_16bit_mono_bytes, capture_timestamp) from system audio."""
+async def loopback_stream(
+    device_name: str = "",
+) -> AsyncIterator[tuple[bytes, float]]:
+    """Yield (pcm_16bit_mono_bytes, capture_timestamp) from system audio.
+
+    If ``device_name`` is non-empty, the named WASAPI loopback device is
+    used — no fallback. This is deliberate: once the user picks 'Sony
+    headphones', a disappearing Sony must NOT silently reroute through the
+    built-in speaker's loopback. Callers that want default behaviour pass
+    an empty string.
+    """
     p = pyaudio.PyAudio()
-    dev = _find_loopback_device(p)
+    if device_name:
+        idx = find_loopback_index_by_name(device_name)
+        if idx is None:
+            p.terminate()
+            raise RuntimeError(
+                f"Loopback device {device_name!r} not found — pick another "
+                "in ⚙ Устройства or plug the chosen one back in."
+            )
+        dev = p.get_device_info_by_index(idx)
+    else:
+        dev = _find_loopback_device(p)
     native_sr = int(dev["defaultSampleRate"])
     channels = dev["maxInputChannels"]
     block = int(BLOCK_SIZE * native_sr / SAMPLE_RATE)
@@ -99,9 +121,25 @@ def _find_wasapi_input() -> int:
     raise RuntimeError("WASAPI host API not found")
 
 
-async def mic_stream() -> AsyncIterator[tuple[bytes, float]]:
-    """Yield (pcm_16bit_mono_bytes, capture_timestamp) from microphone."""
-    dev_idx = _find_wasapi_input()
+async def mic_stream(
+    device_name: str = "",
+) -> AsyncIterator[tuple[bytes, float]]:
+    """Yield (pcm_16bit_mono_bytes, capture_timestamp) from microphone.
+
+    Strict when ``device_name`` is set — missing device raises instead of
+    falling back to default (so a webcam-mic that auto-connects mid-exam
+    can't hijack the stream).
+    """
+    if device_name:
+        idx = find_mic_index_by_name(device_name)
+        if idx is None:
+            raise RuntimeError(
+                f"Mic device {device_name!r} not found — pick another in "
+                "⚙ Устройства or plug the chosen one back in."
+            )
+        dev_idx = idx
+    else:
+        dev_idx = _find_wasapi_input()
     dev_info = sd.query_devices(dev_idx)
     native_sr = int(dev_info["default_samplerate"])
     channels = min(dev_info["max_input_channels"], 1)
